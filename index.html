@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>92.9 NIGHT FM // RADIO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --cp-cyan: #76e4ea;
+      --cp-cyan-bright: #a6f4f8;
+      --cp-cyan-glow: rgba(118, 228, 234, 0.52);
+      --cp-yellow: #e6d149;
+      --cp-coral: #ef5a53;
+      --cp-coral-tint: rgba(118, 28, 32, 0.44);
+      --cp-wave: #ff2e4c;
+      --cp-wave-glow: rgba(255, 46, 76, 0.85);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #06090f;
+      font-family: 'Rajdhani', sans-serif;
+      color: #d8eef2;
+    }
+
+    /* Full-viewport background.jpg with atmospheric dark vignette */
+    #bg-image {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image:
+        radial-gradient(circle at 50% 45%, rgba(8, 16, 26, 0.28) 0%, rgba(4, 7, 13, 0.84) 100%),
+        linear-gradient(180deg, rgba(4, 9, 16, 0.55) 0%, rgba(4, 8, 14, 0.72) 100%),
+        url('background.jpg');
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+    }
+
+    /* Fallback city-night gradient if background.jpg is missing */
+    #bg-fallback {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(ellipse at 68% 18%, rgba(45, 195, 220, 0.16) 0%, transparent 48%),
+        radial-gradient(ellipse at 26% 78%, rgba(239, 90, 83, 0.16) 0%, transparent 52%),
+        linear-gradient(155deg, #050911 0%, #0b1829 52%, #130b18 100%);
+    }
+
+    /* Ultra-fine CRT scanline texture */
+    #crt-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0, 0, 0, 0.16) 3px,
+        rgba(0, 0, 0, 0.16) 4px
+      );
+    }
+
+    /* Cyberpunk 2077 Logo Frame */
+    .cp-logo-box {
+      position: relative;
+      border: 3px solid var(--cp-coral);
+      background: var(--cp-coral-tint);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      box-shadow:
+        0 0 26px rgba(239, 90, 83, 0.22),
+        inset 0 0 36px rgba(239, 90, 83, 0.2);
+    }
+
+    .cp-logo-grid {
+      background-image: radial-gradient(rgba(239, 90, 83, 0.5) 1.35px, transparent 1.35px);
+      background-size: 38px 38px;
+      background-position: 19px 19px;
+    }
+
+    /* Corner micro-ticks on the logo frame */
+    .cp-logo-box::before,
+    .cp-logo-box::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--cp-cyan);
+      pointer-events: none;
+      opacity: 0.75;
+    }
+    .cp-logo-box::before {
+      top: -6px;
+      left: -6px;
+      border-top: 2px solid var(--cp-cyan);
+      border-left: 2px solid var(--cp-cyan);
+    }
+    .cp-logo-box::after {
+      bottom: -6px;
+      right: -6px;
+      border-bottom: 2px solid var(--cp-cyan);
+      border-right: 2px solid var(--cp-cyan);
+    }
+
+    .cp-radio-tag {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: var(--cp-cyan);
+      text-shadow: 0 0 10px var(--cp-cyan-glow);
+    }
+
+    .cp-subtitle {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      color: var(--cp-yellow);
+      text-shadow: 0 0 12px rgba(230, 209, 73, 0.42);
+    }
+
+    .cp-station-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--cp-cyan);
+      text-shadow:
+        0 0 14px var(--cp-cyan-glow),
+        0 0 30px rgba(118, 228, 234, 0.22);
+    }
+
+    /* Sleek Cyberpunk Minimal HUD Controls */
+    .cp-hud-strip {
+      background: rgba(8, 13, 21, 0.58);
+      border: 1px solid rgba(118, 228, 234, 0.22);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    }
+
+    .cp-icon-btn {
+      color: rgba(216, 238, 242, 0.78);
+      transition: color 0.15s ease, text-shadow 0.15s ease, transform 0.12s ease;
+    }
+
+    .cp-icon-btn:hover {
+      color: var(--cp-cyan-bright);
+      text-shadow: 0 0 10px var(--cp-cyan-glow);
+    }
+
+    .cp-icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* Custom ultra-thin volume slider */
+    input[type="range"].cp-volume {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(118, 228, 234, 0.22);
+      height: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].cp-volume::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 9px;
+      height: 13px;
+      background: var(--cp-cyan);
+      box-shadow: 0 0 8px var(--cp-cyan);
+      cursor: pointer;
+    }
+
+    input[type="range"].cp-volume::-moz-range-thumb {
+      width: 9px;
+      height: 13px;
+      border: none;
+      border-radius: 0;
+      background: var(--cp-cyan);
+      box-shadow: 0 0 8px var(--cp-cyan);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="bg-fallback"></div>
+  <div id="bg-image"></div>
+  <div id="crt-overlay"></div>
+
+  <!-- Main Full-Viewport Centered Vertical Radio Layout -->
+  <main class="relative z-10 w-full h-full flex flex-col items-center justify-center px-4">
+    <div class="w-full max-w-[380px] sm:max-w-[430px] flex flex-col items-center">
+
+      <!-- 1. TOP: RADIO HEADER + LOGO PNG -->
+      <div class="w-full max-w-[260px] sm:max-w-[300px] flex flex-col items-start mb-6">
+        <div class="w-full flex items-center justify-between mb-1">
+          <span class="cp-radio-tag text-lg sm:text-xl uppercase leading-none">RADIO</span>
+          <span id="signal-badge" class="text-[11px] tracking-[0.2em] uppercase text-cyan-300/70 font-semibold">
+            AUTO // 92.9 MHZ
+          </span>
+        </div>
+
+        <div class="cp-logo-box w-full aspect-square flex items-center justify-center p-5 overflow-hidden">
+          <div class="cp-logo-grid absolute inset-0 pointer-events-none"></div>
+
+          <!-- Station Logo PNG from the same folder -->
+          <img
+            id="station-logo"
+            src="logo.png"
+            alt="Station Logo"
+            class="relative z-10 max-w-full max-h-full object-contain drop-shadow-[0_0_14px_rgba(118,228,234,0.42)]"
+            onerror="this.style.display='none'; document.getElementById('logo-fallback').classList.remove('hidden');"
+          />
+
+          <!-- Clean SVG Fallback if logo.png is missing -->
+          <div id="logo-fallback" class="hidden relative z-10 w-full h-full flex items-center justify-center">
+            <svg viewBox="0 0 320 220" class="w-full h-auto drop-shadow-[0_0_12px_rgba(118,228,234,0.45)]">
+              <defs>
+                <pattern id="fm-bars" width="10" height="7" patternUnits="userSpaceOnUse">
+                  <rect x="0" y="0" width="10" height="3.6" fill="#76e4ea" />
+                </pattern>
+              </defs>
+              <g transform="skewX(-14) rotate(-8 160 110)">
+                <text x="24" y="122" fill="#76e4ea" font-family="Orbitron, sans-serif" font-weight="900" font-size="54" letter-spacing="-2">NIGHT</text>
+                <text x="206" y="122" fill="url(#fm-bars)" font-family="Orbitron, sans-serif" font-weight="900" font-size="54" letter-spacing="-2">FM</text>
+                <text x="108" y="160" fill="#76e4ea" font-family="Orbitron, sans-serif" font-weight="900" font-size="34" letter-spacing="1">92.9</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. MIDDLE: STATION SUBTITLE & STATION NAME -->
+      <div class="w-full text-center mb-4">
+        <div id="station-subtitle" class="cp-subtitle text-xs sm:text-sm uppercase mb-0.5">
+          CYBERPUNK 2077
+        </div>
+        <h1 id="station-name" class="cp-station-name text-3xl sm:text-4xl md:text-[2.6rem] uppercase leading-none">
+          92.9 NIGHT FM
+        </h1>
+      </div>
+
+      <!-- 3. BOTTOM: REAL-TIME ACCURATE AUDIO WAVEFORM VISUALIZER -->
+      <div class="w-full flex flex-col items-center">
+        <div class="w-full h-16 sm:h-20 relative flex items-center justify-center">
+          <canvas id="visualizer-canvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- Minimal Track Telemetry & Sleek Control Strip -->
+        <div class="w-full mt-2 flex flex-col items-center gap-3">
+          <div class="w-full flex items-center justify-between text-[11px] tracking-[0.18em] uppercase text-cyan-200/75 px-1">
+            <span id="track-title" class="truncate max-w-[240px] sm:max-w-[290px]">SCANNING FREQUENCY...</span>
+            <span class="text-rose-400/90 font-semibold shrink-0">XFADE 4.0S</span>
+          </div>
+
+          <!-- Ultra-sleek minimal HUD transport bar -->
+          <div class="cp-hud-strip px-4 py-2 flex items-center gap-4">
+            <button id="play-pause-btn" aria-label="Play or Pause" class="cp-icon-btn flex items-center justify-center cursor-pointer">
+              <svg id="icon-play" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <svg id="icon-pause" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+              </svg>
+            </button>
+
+            <span class="w-px h-3.5 bg-cyan-400/25"></span>
+
+            <button id="skip-btn" aria-label="Next Random Track" class="cp-icon-btn flex items-center justify-center cursor-pointer">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+              </svg>
+            </button>
+
+            <span class="w-px h-3.5 bg-cyan-400/25"></span>
+
+            <div class="flex items-center gap-2">
+              <button id="mute-btn" aria-label="Mute or Unmute" class="cp-icon-btn flex items-center justify-center cursor-pointer">
+                <svg id="icon-vol" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z" />
+                </svg>
+                <svg id="icon-mute" class="w-4 h-4 hidden text-rose-400" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" />
+                </svg>
+              </button>
+              <input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.85" class="cp-volume w-20 sm:w-24" aria-label="Volume" />
+            </div>
+          </div>
+
+          <div class="text-[10px] tracking-[0.22em] uppercase text-cyan-300/40 mt-1">
+            COLLECTION &nbsp;|&nbsp; REEDIT AND TUNING BY 100%FM STUDIO
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * STATION CONFIGURATION
+     * ============================================================================
+     */
+    const STATION_SUBTITLE = "CYBERPUNK 2077";
+    const STATION_NAME = "92.9 NIGHT FM";
+
+    // Optional manual override for GitHub repository ("username/repo-name").
+    // Leave empty ("") to auto-detect automatically from *.github.io URLs!
+    const GITHUB_REPO_OVERRIDE = "";
+
+    // Optional fallback filenames if neither GitHub API nor directory listing is available
+    const FALLBACK_FILENAMES = [
+      "track1.mp3",
+      "track2.mp3",
+      "track3.mp3",
+      "1.mp3",
+      "2.mp3",
+      "3.mp3"
+    ];
+
+    // PERMANENTLY LOCKED 4-SECOND CROSSFADE (Cannot be changed)
+    const CROSSFADE_SECONDS = Object.freeze({ value: 4 }).value;
+
+    /**
+     * ============================================================================
+     * WEB AUDIO ENGINE & DUAL-DECK CROSSFADER
+     * ============================================================================
+     */
+    let audioCtx = null;
+    let masterGain = null;
+    let analyser = null;
+    let timeDomainData = null;
+    let bufferLength = 0;
+
+    let playlist = []; // Array of { name: string, url: string }
+    let lastPlayedIndex = -1;
+    let isPlaying = false;
+    let isMuted = false;
+    let previousVolume = 0.85;
+    let isCrossfading = false;
+    let awaitingAutoplayUnlock = false;
+
+    const decks = [createDeck(0), createDeck(1)];
+    let activeDeckIndex = 0;
+    let crossfadeTimeout = null;
+    let monitorInterval = null;
+    let synthFallback = null;
+
+    function createDeck(id) {
+      const audio = new Audio();
+      audio.crossOrigin = "anonymous";
+      audio.preload = "auto";
+      return {
+        id,
+        audio,
+        source: null,
+        gain: null,
+        trackIndex: -1,
+        fadeStarted: false
+      };
+    }
+
+    function ensureAudioGraph() {
+      if (audioCtx) return;
+
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+
+      masterGain = audioCtx.createGain();
+      const sliderVal = parseFloat(document.getElementById("volume-slider").value);
+      masterGain.gain.value = isMuted ? 0 : sliderVal;
+
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0.84;
+      bufferLength = analyser.frequencyBinCount;
+      timeDomainData = new Uint8Array(bufferLength);
+
+      masterGain.connect(analyser);
+      analyser.connect(audioCtx.destination);
+
+      decks.forEach((deck) => {
+        deck.source = audioCtx.createMediaElementSource(deck.audio);
+        deck.gain = audioCtx.createGain();
+        deck.gain.gain.value = 0;
+        deck.source.connect(deck.gain);
+        deck.gain.connect(masterGain);
+
+        deck.audio.addEventListener("ended", () => {
+          if (deck.id === activeDeckIndex && !deck.fadeStarted && isPlaying) {
+            crossfadeToNextRandomTrack();
+          }
+        });
+      });
+    }
+
+    /**
+     * ============================================================================
+     * AUTOMATIC MP3 DISCOVERY (GITHUB PAGES API + LOCAL DIRECTORY + MANIFEST)
+     * ============================================================================
+     */
+    async function discoverSameFolderMP3s() {
+      const discovered = [];
+      const seen = new Set();
+
+      const addTrack = (name, url) => {
+        if (!seen.has(url)) {
+          seen.add(url);
+          discovered.push({
+            name: decodeURIComponent(name).replace(/\.mp3$/i, ""),
+            url
+          });
+        }
+      };
+
+      // 1. Automatic GitHub Pages Repository Detection via GitHub Contents API
+      const ghInfo = detectGitHubRepoAndPath();
+      if (ghInfo) {
+        try {
+          const apiUrl = `https://api.github.com/repos/${ghInfo.owner}/${ghInfo.repo}/contents/${ghInfo.folderPath}`;
+          const res = await fetch(apiUrl, {
+            headers: { Accept: "application/vnd.github.v3+json" }
+          });
+          if (res.ok) {
+            const items = await res.json();
+            if (Array.isArray(items)) {
+              for (const item of items) {
+                if (item.type === "file" && item.name.toLowerCase().endsWith(".mp3")) {
+                  // Use relative filename so GitHub Pages serves it directly with CORS intact
+                  addTrack(item.name, encodeURIComponent(item.name));
+                }
+              }
+            }
+          }
+        } catch (err) {
+          // Proceed to next discovery method if offline or rate-limited
+        }
+      }
+
+      // 2. Local HTTP Server Directory Listing Scrape (e.g., python -m http.server, Live Server)
+      if (discovered.length === 0 && window.location.protocol.startsWith("http")) {
+        try {
+          const res = await fetch("./");
+          if (res.ok) {
+            const html = await res.text();
+            const doc = new DOMParser().parseFromString(html, "text/html");
+            const anchors = Array.from(doc.querySelectorAll("a"));
+            for (const a of anchors) {
+              const href = a.getAttribute("href");
+              if (href && href.toLowerCase().endsWith(".mp3")) {
+                const fileName = href.split("/").pop();
+                addTrack(fileName, href);
+              }
+            }
+          }
+        } catch (err) {
+          // Ignore if directory index is disabled
+        }
+      }
+
+      // 3. Optional tracks.json manifest in the same folder if present
+      if (discovered.length === 0 && window.location.protocol.startsWith("http")) {
+        try {
+          const res = await fetch("tracks.json");
+          if (res.ok) {
+            const list = await res.json();
+            if (Array.isArray(list)) {
+              for (const entry of list) {
+                if (typeof entry === "string" && entry.toLowerCase().endsWith(".mp3")) {
+                  addTrack(entry.split("/").pop(), entry);
+                }
+              }
+            }
+          }
+        } catch (err) {
+          // No tracks.json present
+        }
+      }
+
+      // 4. Probe common fallback filenames in the same folder
+      if (discovered.length === 0) {
+        for (const fname of FALLBACK_FILENAMES) {
+          const exists = await probeAudioFile(fname);
+          if (exists) {
+            addTrack(fname, fname);
+          }
+        }
+      }
+
+      playlist = discovered;
+      return playlist.length > 0;
+    }
+
+    /**
+     * Parses owner, repo, and folder path automatically when hosted on GitHub Pages
+     * Supports both `https://username.github.io/repo-name/...` and `https://username.github.io/...`
+     */
+    function detectGitHubRepoAndPath() {
+      const host = window.location.hostname.toLowerCase();
+      const pathParts = window.location.pathname
+        .split("/")
+        .filter((seg) => seg.length > 0 && !seg.toLowerCase().endsWith(".html"));
+
+      if (GITHUB_REPO_OVERRIDE && GITHUB_REPO_OVERRIDE.includes("/")) {
+        const [owner, repo] = GITHUB_REPO_OVERRIDE.split("/");
+        return {
+          owner,
+          repo,
+          folderPath: pathParts.join("/")
+        };
+      }
+
+      if (host.endsWith(".github.io")) {
+        const owner = host.replace(".github.io", "");
+        if (pathParts.length > 0) {
+          const repo = pathParts[0];
+          const folderPath = pathParts.slice(1).join("/");
+          return { owner, repo, folderPath };
+        } else {
+          // User/Org root GitHub Pages site (`username.github.io`)
+          return { owner, repo: `${owner}.github.io`, folderPath: "" };
+        }
+      }
+
+      return null;
+    }
+
+    function probeAudioFile(url) {
+      return new Promise((resolve) => {
+        const probe = new Audio();
+        probe.preload = "metadata";
+        const done = (ok) => {
+          probe.onloadedmetadata = null;
+          probe.onerror = null;
+          probe.src = "";
+          resolve(ok);
+        };
+        probe.onloadedmetadata = () => done(true);
+        probe.onerror = () => done(false);
+        probe.src = url;
+      });
+    }
+
+    /**
+     * ============================================================================
+     * RANDOM TRACK SELECTION & AUTOMATIC STARTUP
+     * ============================================================================
+     */
+    function pickRandomTrackIndex() {
+      if (playlist.length === 0) return -1;
+      if (playlist.length === 1) return 0;
+
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * playlist.length);
+      } while (idx === lastPlayedIndex);
+
+      lastPlayedIndex = idx;
+      return idx;
+    }
+
+    function loadTrack(deck, trackIndex) {
+      const track = playlist[trackIndex];
+      deck.trackIndex = trackIndex;
+      deck.fadeStarted = false;
+      deck.audio.src = track.url;
+      deck.audio.load();
+    }
+
+    async function startRadioPlayback() {
+      ensureAudioGraph();
+
+      if (audioCtx.state === "suspended") {
+        try {
+          await audioCtx.resume();
+        } catch (e) {}
+      }
+
+      if (playlist.length === 0) {
+        startSynthAmbientStream();
+        isPlaying = true;
+        updateHUDState();
+        return;
+      }
+
+      stopSynthAmbientStream();
+      const deck = decks[activeDeckIndex];
+
+      if (!deck.audio.src) {
+        const idx = pickRandomTrackIndex();
+        loadTrack(deck, idx);
+        deck.gain.gain.setValueAtTime(1, audioCtx.currentTime);
+        updateTrackDisplay(playlist[idx].name, false);
+      }
+
+      try {
+        await deck.audio.play();
+        if (audioCtx.state === "suspended") {
+          await audioCtx.resume();
+        }
+        isPlaying = true;
+        awaitingAutoplayUnlock = false;
+        updateHUDState();
+        startCrossfadeMonitor();
+      } catch (err) {
+        // Browser autoplay blocked unmuted audio prior to user interaction:
+        // Silently unlock and start immediately on the first click/tap/keypress anywhere
+        awaitingAutoplayUnlock = true;
+        isPlaying = false;
+        updateHUDState();
+        document.getElementById("signal-badge").textContent = "READY // TAP TO UNLOCK";
+        registerSilentAutoplayUnlock();
+      }
+    }
+
+    function registerSilentAutoplayUnlock() {
+      const unlock = async () => {
+        if (!awaitingAutoplayUnlock) return;
+        document.removeEventListener("pointerdown", unlock);
+        document.removeEventListener("keydown", unlock);
+        await startRadioPlayback();
+      };
+      document.addEventListener("pointerdown", unlock, { once: true });
+      document.addEventListener("keydown", unlock, { once: true });
+    }
+
+    function pauseRadioPlayback() {
+      isPlaying = false;
+      decks.forEach((d) => d.audio.pause());
+      if (synthFallback && audioCtx) {
+        synthFallback.gain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
+      }
+      updateHUDState();
+    }
+
+    /**
+     * Monitors the playing track and triggers the locked 4-second crossfade
+     * when 4.0 seconds remain before the end of the track.
+     */
+    function startCrossfadeMonitor() {
+      if (monitorInterval) clearInterval(monitorInterval);
+
+      monitorInterval = setInterval(() => {
+        if (!isPlaying || playlist.length === 0 || isCrossfading) return;
+
+        const deck = decks[activeDeckIndex];
+        const audio = deck.audio;
+
+        if (
+          audio.duration &&
+          !isNaN(audio.duration) &&
+          audio.duration > CROSSFADE_SECONDS + 0.5 &&
+          !deck.fadeStarted
+        ) {
+          const remaining = audio.duration - audio.currentTime;
+          if (remaining <= CROSSFADE_SECONDS) {
+            crossfadeToNextRandomTrack();
+          }
+        }
+      }, 120);
+    }
+
+    /**
+     * Smooth equal-power 4-second crossfade to a new random track
+     */
+    async function crossfadeToNextRandomTrack() {
+      if (playlist.length === 0 || isCrossfading) return;
+
+      isCrossfading = true;
+      const outDeck = decks[activeDeckIndex];
+      outDeck.fadeStarted = true;
+
+      const inDeckIndex = activeDeckIndex === 0 ? 1 : 0;
+      const inDeck = decks[inDeckIndex];
+      const nextIdx = pickRandomTrackIndex();
+
+      loadTrack(inDeck, nextIdx);
+
+      const now = audioCtx.currentTime;
+      const duration = CROSSFADE_SECONDS; // Permanently 4 seconds
+
+      inDeck.gain.gain.cancelScheduledValues(now);
+      inDeck.gain.gain.setValueAtTime(0.0001, now);
+
+      const startOutGain = Math.max(0.0001, outDeck.gain.gain.value);
+      outDeck.gain.gain.cancelScheduledValues(now);
+      outDeck.gain.gain.setValueAtTime(startOutGain, now);
+
+      try {
+        await inDeck.audio.play();
+      } catch (err) {
+        isCrossfading = false;
+        return;
+      }
+
+      // 4-second crossfade ramp
+      outDeck.gain.gain.linearRampToValueAtTime(0.0001, now + duration);
+      inDeck.gain.gain.linearRampToValueAtTime(1.0, now + duration);
+
+      activeDeckIndex = inDeckIndex;
+      updateTrackDisplay(playlist[nextIdx].name, true);
+
+      if (crossfadeTimeout) clearTimeout(crossfadeTimeout);
+      crossfadeTimeout = setTimeout(() => {
+        outDeck.audio.pause();
+        outDeck.audio.currentTime = 0;
+        outDeck.gain.gain.setValueAtTime(0, audioCtx.currentTime);
+        isCrossfading = false;
+        updateTrackDisplay(playlist[nextIdx].name, false);
+      }, duration * 1000);
+    }
+
+    /**
+     * Built-in atmospheric cyberpunk synth stream if zero MP3 files exist in the folder yet
+     */
+    function startSynthAmbientStream() {
+      if (synthFallback) {
+        synthFallback.gain.gain.setTargetAtTime(0.24, audioCtx.currentTime, 0.25);
+        updateTrackDisplay("CARRIER WAVE // NO MP3s DETECTED YET", false);
+        return;
+      }
+
+      const now = audioCtx.currentTime;
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.24, now + 1.2);
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 380;
+
+      const oscs = [36.71, 55.0, 73.42, 110.0].map((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        osc.type = idx % 2 === 0 ? "sawtooth" : "triangle";
+        osc.frequency.value = freq;
+        osc.detune.value = (idx - 1.5) * 5;
+        osc.connect(filter);
+        osc.start();
+        return osc;
+      });
+
+      const lfo = audioCtx.createOscillator();
+      lfo.type = "sine";
+      lfo.frequency.value = 1.75;
+      const lfoGain = audioCtx.createGain();
+      lfoGain.gain.value = 240;
+      lfo.connect(lfoGain);
+      lfoGain.connect(filter.frequency);
+      lfo.start();
+
+      filter.connect(gain);
+      gain.connect(masterGain);
+
+      synthFallback = { oscs, lfo, gain };
+      updateTrackDisplay("CARRIER WAVE // NO MP3s DETECTED YET", false);
+    }
+
+    function stopSynthAmbientStream() {
+      if (!synthFallback) return;
+      try {
+        synthFallback.oscs.forEach((o) => o.stop());
+        synthFallback.lfo.stop();
+        synthFallback.gain.disconnect();
+      } catch (e) {}
+      synthFallback = null;
+    }
+
+    /**
+     * ============================================================================
+     * REAL-TIME ACCURATE OSCILLOSCOPE WAVEFORM VISUALIZER
+     * ============================================================================
+     */
+    const canvas = document.getElementById("visualizer-canvas");
+    const ctx = canvas.getContext("2d");
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+
+    function drawWaveform() {
+      requestAnimationFrame(drawWaveform);
+
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      const midY = height / 2;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Faint horizon line
+      ctx.strokeStyle = "rgba(255, 46, 76, 0.24)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, midY);
+      ctx.lineTo(width, midY);
+      ctx.stroke();
+
+      if (analyser && isPlaying && audioCtx && audioCtx.state === "running") {
+        analyser.getByteTimeDomainData(timeDomainData);
+      } else if (timeDomainData) {
+        timeDomainData.fill(128);
+      }
+
+      ctx.save();
+      ctx.lineWidth = 2.1;
+      ctx.strokeStyle = "#ff2e4c";
+      ctx.shadowColor = "rgba(255, 46, 76, 0.88)";
+      ctx.shadowBlur = 9;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      ctx.beginPath();
+      const points = 150;
+      const step = timeDomainData ? Math.floor(bufferLength / points) : 1;
+
+      for (let i = 0; i <= points; i++) {
+        const x = (i / points) * width;
+        const envelope = Math.pow(Math.sin((i / points) * Math.PI), 0.65);
+
+        let sample = 0;
+        if (timeDomainData && isPlaying && audioCtx && audioCtx.state === "running") {
+          const idx = Math.min(bufferLength - 1, i * step);
+          sample = (timeDomainData[idx] - 128) / 128;
+        }
+
+        const y = midY + sample * (height * 0.65) * envelope;
+        if (i === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
+      }
+
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /**
+     * ============================================================================
+     * HUD BINDINGS
+     * ============================================================================
+     */
+    function updateHUDState() {
+      const iconPlay = document.getElementById("icon-play");
+      const iconPause = document.getElementById("icon-pause");
+      const badge = document.getElementById("signal-badge");
+
+      if (isPlaying && audioCtx && audioCtx.state === "running") {
+        iconPlay.classList.add("hidden");
+        iconPause.classList.remove("hidden");
+        badge.textContent = "ON AIR // 92.9 MHZ";
+      } else {
+        iconPlay.classList.remove("hidden");
+        iconPause.classList.add("hidden");
+        badge.textContent = awaitingAutoplayUnlock ? "READY // CLICK TO START" : "PAUSED // 92.9 MHZ";
+      }
+    }
+
+    function updateTrackDisplay(title, fading) {
+      const el = document.getElementById("track-title");
+      el.textContent = fading ? `CROSSFADING >> ${title}` : title;
+    }
+
+    document.getElementById("station-subtitle").textContent = STATION_SUBTITLE;
+    document.getElementById("station-name").textContent = STATION_NAME;
+
+    document.getElementById("play-pause-btn").addEventListener("click", async () => {
+      if (!isPlaying || (audioCtx && audioCtx.state === "suspended")) {
+        await startRadioPlayback();
+      } else {
+        pauseRadioPlayback();
+      }
+    });
+
+    document.getElementById("skip-btn").addEventListener("click", async () => {
+      if (!isPlaying) {
+        await startRadioPlayback();
+        return;
+      }
+      if (playlist.length > 0) {
+        crossfadeToNextRandomTrack();
+      }
+    });
+
+    document.getElementById("volume-slider").addEventListener("input", (e) => {
+      const val = parseFloat(e.target.value);
+      previousVolume = val > 0 ? val : previousVolume;
+      isMuted = val === 0;
+      updateMuteIcons();
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(val, audioCtx.currentTime, 0.04);
+      }
+    });
+
+    document.getElementById("mute-btn").addEventListener("click", () => {
+      const slider = document.getElementById("volume-slider");
+      isMuted = !isMuted;
+      if (isMuted) {
+        previousVolume = parseFloat(slider.value) || 0.85;
+        slider.value = "0";
+        if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04);
+      } else {
+        slider.value = String(previousVolume);
+        if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(previousVolume, audioCtx.currentTime, 0.04);
+      }
+      updateMuteIcons();
+    });
+
+    function updateMuteIcons() {
+      document.getElementById("icon-vol").classList.toggle("hidden", isMuted);
+      document.getElementById("icon-mute").classList.toggle("hidden", !isMuted);
+    }
+
+    // Boot sequence on load
+    window.onload = async function () {
+      resizeCanvas();
+      drawWaveform();
+      await discoverSameFolderMP3s();
+      await startRadioPlayback();
+    };
+  </script>
+</body>
+</html>
