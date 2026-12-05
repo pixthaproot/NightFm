@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="background.jpg">
 
   <style>
     :root {
@@ -37,7 +38,6 @@
       color: #d8eef2;
     }
 
-    /* Full-viewport background.jpg with atmospheric dark vignette */
     #bg-image {
       position: fixed;
       inset: 0;
@@ -51,7 +51,6 @@
       background-repeat: no-repeat;
     }
 
-    /* Fallback city-night gradient if background.jpg is missing */
     #bg-fallback {
       position: fixed;
       inset: 0;
@@ -62,7 +61,6 @@
         linear-gradient(155deg, #050911 0%, #0b1829 52%, #130b18 100%);
     }
 
-    /* Ultra-fine CRT scanline texture */
     #crt-overlay {
       position: fixed;
       inset: 0;
@@ -77,7 +75,6 @@
       );
     }
 
-    /* Cyberpunk 2077 Logo Frame */
     .cp-logo-box {
       position: relative;
       border: 3px solid var(--cp-coral);
@@ -95,7 +92,6 @@
       background-position: 19px 19px;
     }
 
-    /* Corner micro-ticks on the logo frame */
     .cp-logo-box::before,
     .cp-logo-box::after {
       content: "";
@@ -145,7 +141,6 @@
         0 0 30px rgba(118, 228, 234, 0.22);
     }
 
-    /* Sleek Cyberpunk Minimal HUD Controls */
     .cp-hud-strip {
       background: rgba(8, 13, 21, 0.58);
       border: 1px solid rgba(118, 228, 234, 0.22);
@@ -168,7 +163,6 @@
       transform: scale(0.93);
     }
 
-    /* Custom ultra-thin volume slider */
     input[type="range"].cp-volume {
       -webkit-appearance: none;
       appearance: none;
@@ -204,11 +198,9 @@
   <div id="bg-image"></div>
   <div id="crt-overlay"></div>
 
-  <!-- Main Full-Viewport Centered Vertical Radio Layout -->
   <main class="relative z-10 w-full h-full flex flex-col items-center justify-center px-4">
     <div class="w-full max-w-[380px] sm:max-w-[430px] flex flex-col items-center">
 
-      <!-- 1. TOP: RADIO HEADER + LOGO PNG -->
       <div class="w-full max-w-[260px] sm:max-w-[300px] flex flex-col items-start mb-6">
         <div class="w-full flex items-center justify-between mb-1">
           <span class="cp-radio-tag text-lg sm:text-xl uppercase leading-none">RADIO</span>
@@ -220,7 +212,6 @@
         <div class="cp-logo-box w-full aspect-square flex items-center justify-center p-5 overflow-hidden">
           <div class="cp-logo-grid absolute inset-0 pointer-events-none"></div>
 
-          <!-- Station Logo PNG from the same folder -->
           <img
             id="station-logo"
             src="logo.png"
@@ -229,7 +220,6 @@
             onerror="this.style.display='none'; document.getElementById('logo-fallback').classList.remove('hidden');"
           />
 
-          <!-- Clean SVG Fallback if logo.png is missing -->
           <div id="logo-fallback" class="hidden relative z-10 w-full h-full flex items-center justify-center">
             <svg viewBox="0 0 320 220" class="w-full h-auto drop-shadow-[0_0_12px_rgba(118,228,234,0.45)]">
               <defs>
@@ -247,7 +237,6 @@
         </div>
       </div>
 
-      <!-- 2. MIDDLE: STATION SUBTITLE & STATION NAME -->
       <div class="w-full text-center mb-4">
         <div id="station-subtitle" class="cp-subtitle text-xs sm:text-sm uppercase mb-0.5">
           CYBERPUNK 2077
@@ -257,20 +246,17 @@
         </h1>
       </div>
 
-      <!-- 3. BOTTOM: REAL-TIME ACCURATE AUDIO WAVEFORM VISUALIZER -->
       <div class="w-full flex flex-col items-center">
         <div class="w-full h-16 sm:h-20 relative flex items-center justify-center">
           <canvas id="visualizer-canvas" class="w-full h-full block"></canvas>
         </div>
 
-        <!-- Minimal Track Telemetry & Sleek Control Strip -->
         <div class="w-full mt-2 flex flex-col items-center gap-3">
           <div class="w-full flex items-center justify-between text-[11px] tracking-[0.18em] uppercase text-cyan-200/75 px-1">
             <span id="track-title" class="truncate max-w-[240px] sm:max-w-[290px]">SCANNING FREQUENCY...</span>
             <span class="text-rose-400/90 font-semibold shrink-0">XFADE 4.0S</span>
           </div>
 
-          <!-- Ultra-sleek minimal HUD transport bar -->
           <div class="cp-hud-strip px-4 py-2 flex items-center gap-4">
             <button id="play-pause-btn" aria-label="Play or Pause" class="cp-icon-btn flex items-center justify-center cursor-pointer">
               <svg id="icon-play" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
@@ -314,19 +300,12 @@
   </main>
 
   <script>
-    /**
-     * ============================================================================
-     * STATION CONFIGURATION
-     * ============================================================================
-     */
+    
     const STATION_SUBTITLE = "CYBERPUNK 2077";
     const STATION_NAME = "92.9 NIGHT FM";
 
-    // Optional manual override for GitHub repository ("username/repo-name").
-    // Leave empty ("") to auto-detect automatically from *.github.io URLs!
     const GITHUB_REPO_OVERRIDE = "";
 
-    // Optional fallback filenames if neither GitHub API nor directory listing is available
     const FALLBACK_FILENAMES = [
       "track1.mp3",
       "track2.mp3",
@@ -336,14 +315,8 @@
       "3.mp3"
     ];
 
-    // PERMANENTLY LOCKED 4-SECOND CROSSFADE (Cannot be changed)
     const CROSSFADE_SECONDS = Object.freeze({ value: 4 }).value;
 
-    /**
-     * ============================================================================
-     * WEB AUDIO ENGINE & DUAL-DECK CROSSFADER
-     * ============================================================================
-     */
     let audioCtx = null;
     let masterGain = null;
     let analyser = null;
@@ -412,11 +385,6 @@
       });
     }
 
-    /**
-     * ============================================================================
-     * AUTOMATIC MP3 DISCOVERY (GITHUB PAGES API + LOCAL DIRECTORY + MANIFEST)
-     * ============================================================================
-     */
     async function discoverSameFolderMP3s() {
       const discovered = [];
       const seen = new Set();
@@ -431,7 +399,6 @@
         }
       };
 
-      // 1. Automatic GitHub Pages Repository Detection via GitHub Contents API
       const ghInfo = detectGitHubRepoAndPath();
       if (ghInfo) {
         try {
@@ -444,18 +411,15 @@
             if (Array.isArray(items)) {
               for (const item of items) {
                 if (item.type === "file" && item.name.toLowerCase().endsWith(".mp3")) {
-                  // Use relative filename so GitHub Pages serves it directly with CORS intact
                   addTrack(item.name, encodeURIComponent(item.name));
                 }
               }
             }
           }
         } catch (err) {
-          // Proceed to next discovery method if offline or rate-limited
         }
       }
 
-      // 2. Local HTTP Server Directory Listing Scrape (e.g., python -m http.server, Live Server)
       if (discovered.length === 0 && window.location.protocol.startsWith("http")) {
         try {
           const res = await fetch("./");
@@ -472,11 +436,9 @@
             }
           }
         } catch (err) {
-          // Ignore if directory index is disabled
         }
       }
 
-      // 3. Optional tracks.json manifest in the same folder if present
       if (discovered.length === 0 && window.location.protocol.startsWith("http")) {
         try {
           const res = await fetch("tracks.json");
@@ -491,11 +453,9 @@
             }
           }
         } catch (err) {
-          // No tracks.json present
         }
       }
 
-      // 4. Probe common fallback filenames in the same folder
       if (discovered.length === 0) {
         for (const fname of FALLBACK_FILENAMES) {
           const exists = await probeAudioFile(fname);
@@ -509,10 +469,6 @@
       return playlist.length > 0;
     }
 
-    /**
-     * Parses owner, repo, and folder path automatically when hosted on GitHub Pages
-     * Supports both `https://username.github.io/repo-name/...` and `https://username.github.io/...`
-     */
     function detectGitHubRepoAndPath() {
       const host = window.location.hostname.toLowerCase();
       const pathParts = window.location.pathname
@@ -535,7 +491,6 @@
           const folderPath = pathParts.slice(1).join("/");
           return { owner, repo, folderPath };
         } else {
-          // User/Org root GitHub Pages site (`username.github.io`)
           return { owner, repo: `${owner}.github.io`, folderPath: "" };
         }
       }
@@ -559,11 +514,6 @@
       });
     }
 
-    /**
-     * ============================================================================
-     * RANDOM TRACK SELECTION & AUTOMATIC STARTUP
-     * ============================================================================
-     */
     function pickRandomTrackIndex() {
       if (playlist.length === 0) return -1;
       if (playlist.length === 1) return 0;
@@ -621,8 +571,6 @@
         updateHUDState();
         startCrossfadeMonitor();
       } catch (err) {
-        // Browser autoplay blocked unmuted audio prior to user interaction:
-        // Silently unlock and start immediately on the first click/tap/keypress anywhere
         awaitingAutoplayUnlock = true;
         isPlaying = false;
         updateHUDState();
@@ -651,10 +599,6 @@
       updateHUDState();
     }
 
-    /**
-     * Monitors the playing track and triggers the locked 4-second crossfade
-     * when 4.0 seconds remain before the end of the track.
-     */
     function startCrossfadeMonitor() {
       if (monitorInterval) clearInterval(monitorInterval);
 
@@ -678,9 +622,6 @@
       }, 120);
     }
 
-    /**
-     * Smooth equal-power 4-second crossfade to a new random track
-     */
     async function crossfadeToNextRandomTrack() {
       if (playlist.length === 0 || isCrossfading) return;
 
@@ -711,7 +652,6 @@
         return;
       }
 
-      // 4-second crossfade ramp
       outDeck.gain.gain.linearRampToValueAtTime(0.0001, now + duration);
       inDeck.gain.gain.linearRampToValueAtTime(1.0, now + duration);
 
@@ -728,9 +668,6 @@
       }, duration * 1000);
     }
 
-    /**
-     * Built-in atmospheric cyberpunk synth stream if zero MP3 files exist in the folder yet
-     */
     function startSynthAmbientStream() {
       if (synthFallback) {
         synthFallback.gain.gain.setTargetAtTime(0.24, audioCtx.currentTime, 0.25);
@@ -783,11 +720,6 @@
       synthFallback = null;
     }
 
-    /**
-     * ============================================================================
-     * REAL-TIME ACCURATE OSCILLOSCOPE WAVEFORM VISUALIZER
-     * ============================================================================
-     */
     const canvas = document.getElementById("visualizer-canvas");
     const ctx = canvas.getContext("2d");
 
@@ -810,7 +742,6 @@
 
       ctx.clearRect(0, 0, width, height);
 
-      // Faint horizon line
       ctx.strokeStyle = "rgba(255, 46, 76, 0.24)";
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -858,11 +789,6 @@
       ctx.restore();
     }
 
-    /**
-     * ============================================================================
-     * HUD BINDINGS
-     * ============================================================================
-     */
     function updateHUDState() {
       const iconPlay = document.getElementById("icon-play");
       const iconPause = document.getElementById("icon-pause");
@@ -934,7 +860,6 @@
       document.getElementById("icon-mute").classList.toggle("hidden", !isMuted);
     }
 
-    // Boot sequence on load
     window.onload = async function () {
       resizeCanvas();
       drawWaveform();
