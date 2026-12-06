@@ -866,6 +866,27 @@
       await discoverSameFolderMP3s();
       await startRadioPlayback();
     };
+
+
+document.addEventListener("keydown", (event) => {
+    if (event.key.toLowerCase() !== "f") return;
+
+    
+    if (
+        event.target.tagName === "INPUT" ||
+        event.target.tagName === "TEXTAREA" ||
+        event.target.isContentEditable
+    ) return;
+
+    event.preventDefault();
+
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+        document.exitFullscreen();
+    }
+});
+    
   </script>
 </body>
 </html>
